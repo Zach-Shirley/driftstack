@@ -16,6 +16,7 @@ let running = false;
 let paused = false;
 let ended = false;
 let startSpeed = 1;
+let runStartBest = 0;
 let cell = 30;
 
 const store = {
@@ -201,6 +202,7 @@ let lastScore = -1, lastLines = -1;
 function hud() {
   if (game.score !== lastScore) { $('score').textContent = $('score-m').textContent = String(game.score); if (lastScore >= 0) bump($('score')); lastScore = game.score; }
   if (mode.kind === 'endless') {
+    if (game.score > store.num('best')) store.set('best', String(game.score));
     $('best-label').textContent = 'Best';
     $('best').textContent = String(Math.max(store.num('best'), game.score));
     $('goal-m-label').textContent = 'Rows';
@@ -231,6 +233,7 @@ function popup(text: string) {
 function start(m: Mode) {
   mode = m; ended = false; paused = false;
   particles = []; flashes = []; lastScore = -1; lastLines = -1;
+  runStartBest = store.num('best');
   if (m.kind === 'endless') {
     startSpeed = 1;
     game = new Game({ speed: 1 });
@@ -330,7 +333,8 @@ function finishLose() {
   let text = `Score ${game.score} · ${game.lines} rows`;
   let badge = '';
   if (mode.kind === 'endless') {
-    if (game.score > store.num('best')) { store.set('best', String(game.score)); badge = '❄ New best score!'; }
+    if (game.score >= store.num('best') && game.score > runStartBest) badge = '❄ New best score!';
+    store.set('best', String(Math.max(game.score, store.num('best'))));
     if (game.lines > store.num('bestLines')) store.set('bestLines', String(game.lines));
   } else text = `The cave filled up. ${progressText(EXPEDITIONS[mode.index])} done.`;
   $('end-title').textContent = 'Cave filled';
@@ -345,7 +349,12 @@ function finishLose() {
 // ---------- overlays ----------
 const OVERLAYS = ['menu', 'paused', 'exp', 'how', 'end'];
 const anyOpen = () => OVERLAYS.some(o => !$(o).hidden);
-function show(id: string) { for (const o of OVERLAYS) $(o).hidden = o !== id; ($(id).querySelector('button') as HTMLElement | null)?.focus(); }
+// The end and pause screens don't focus a button, so a Space meant for "drop" can't press it.
+function show(id: string) {
+  for (const o of OVERLAYS) $(o).hidden = o !== id;
+  if (id === 'end' || id === 'paused') (document.activeElement as HTMLElement | null)?.blur();
+  else ($(id).querySelector('button') as HTMLElement | null)?.focus();
+}
 function hideAll() { for (const o of OVERLAYS) $(o).hidden = true; }
 let endPrimary = () => {}, endSecondary = () => {};
 
@@ -434,11 +443,16 @@ const KEYMAP: Record<string, string> = {
 };
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+    if (!$('how').hidden) localStorage.setItem('driftstack.seenHow', '1');
     if (!$('how').hidden || !$('exp').hidden) return openMenu();
     if (running || paused) pause(!paused);
     return;
   }
-  if (anyOpen()) return;
+  if (anyOpen()) {
+    if (e.key === 'Enter' && !$('end').hidden && document.activeElement === document.body) { e.preventDefault(); $('end-primary').click(); }
+    else if (e.key === 'Enter' && !$('paused').hidden && document.activeElement === document.body) { e.preventDefault(); pause(false); }
+    return;
+  }
   const a = KEYMAP[e.key];
   if (!a) return;
   e.preventDefault();
@@ -471,12 +485,12 @@ board.addEventListener('pointermove', e => {
   while (drag.moved < steps) { act(() => game.move(1)); drag.moved++; }
   while (drag.moved > steps) { act(() => game.move(-1)); drag.moved--; }
   const soft = Math.max(0, Math.trunc(dy / cell));
-  if (Math.abs(dx) < cell && soft > drag.soft) { while (drag.soft < soft) { act(() => game.softDrop()); drag.soft++; } }
+  if (Math.abs(dx) < cell && soft > drag.soft && performance.now() - drag.t > 220) { while (drag.soft < soft) { act(() => game.softDrop()); drag.soft++; } }
 });
 board.addEventListener('pointerup', e => {
   if (!drag || drag.id !== e.pointerId) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y, dt = performance.now() - drag.t;
-  if (dy > cell * 2 && dt < 260 && Math.abs(dy) > Math.abs(dx) * 1.5 && drag.soft < 3) act(() => game.hardDrop());
+  if (dy > cell * 2 && dt < 280 && Math.abs(dy) > Math.abs(dx) * 1.5) act(() => game.hardDrop());
   else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && dt < 300) act(() => game.rotate(1));
   else if (dy < -cell * 1.5 && Math.abs(dy) > Math.abs(dx)) act(() => game.hold());
   drag = null;
