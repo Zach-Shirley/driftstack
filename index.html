@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#070b1a" />
+    <meta name="description" content="Driftstack: crystal shards drift down an ice cave. Fit them into solid rows to shatter them, free frozen gems and set off Avalanches." />
+    <meta property="og:title" content="Driftstack" />
+    <meta property="og:description" content="Crystal shards drift down a midnight ice cave. Stack them, shatter rows, set off Avalanches." />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <title>Driftstack</title>
+  </head>
+  <body>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div id="app">
+      <aside class="side left">
+        <h1 class="logo">Drift<span>stack</span></h1>
+        <div class="card"><small>Hold <kbd>C</kbd></small><canvas id="hold" width="120" height="80"></canvas></div>
+        <div class="card stats">
+          <div><small>Score</small><b id="score">0</b></div>
+          <div><small id="best-label">Best</small><b id="best">0</b></div>
+          <div><small>Rows</small><b id="lines">0</b></div>
+          <div><small>Speed</small><b id="speed">1</b></div>
+        </div>
+      </aside>
+
+      <main class="well-wrap">
+        <div class="mobile-top">
+          <canvas id="hold-m" width="90" height="60" aria-label="Held shard"></canvas>
+          <div class="mstat"><small>Score</small><b id="score-m">0</b></div>
+          <div class="mstat"><small id="goal-m-label">Rows</small><b id="lines-m">0</b></div>
+          <canvas id="next-m" width="90" height="60" aria-label="Next shard"></canvas>
+          <button class="icon" id="pause-m" type="button" aria-label="Pause">❚❚</button>
+        </div>
+        <div class="well" id="well">
+          <canvas id="board"></canvas>
+          <div class="popup" id="popup"></div>
+        </div>
+        <div class="touch" id="touch">
+          <button type="button" data-act="hold" aria-label="Hold">Hold</button>
+          <button type="button" data-act="left" aria-label="Move left">◀</button>
+          <button type="button" data-act="soft" aria-label="Soft drop">▼</button>
+          <button type="button" data-act="right" aria-label="Move right">▶</button>
+          <button type="button" data-act="rotate" aria-label="Rotate">⟳</button>
+          <button type="button" data-act="drop" class="drop" aria-label="Drop">⤓</button>
+        </div>
+      </main>
+
+      <aside class="side right">
+        <div class="card"><small>Next</small><canvas id="next" width="120" height="260"></canvas></div>
+        <div class="card goal" id="goal" hidden></div>
+        <div class="card keys">
+          <small>Keys</small>
+          <p><kbd>←</kbd><kbd>→</kbd> move<br /><kbd>↓</kbd> soft drop · <kbd>Space</kbd> drop<br /><kbd>↑</kbd><kbd>X</kbd> turn · <kbd>Z</kbd> turn back<br /><kbd>C</kbd> hold · <kbd>P</kbd> pause</p>
+        </div>
+        <button class="btn ghost" id="pause" type="button">❚❚ Pause</button>
+      </aside>
+    </div>
+
+    <section class="overlay" id="menu">
+      <div class="panel">
+        <h2 class="logo big">Drift<span>stack</span></h2>
+        <p class="tag">Crystal shards drift down the ice cave. Fill a row to shatter it.</p>
+        <button class="btn primary" id="play-endless" type="button">Endless Drift</button>
+        <button class="btn" id="play-exp" type="button">Expeditions <span id="stars-total"></span></button>
+        <button class="btn" id="how-btn" type="button">How to play</button>
+        <div class="toggles">
+          <button class="chip" id="music-btn" type="button" aria-pressed="true">♪ Music</button>
+          <button class="chip" id="sfx-btn" type="button" aria-pressed="true">🔊 Sound</button>
+        </div>
+        <p class="records" id="records"></p>
+      </div>
+    </section>
+
+    <section class="overlay" id="paused" hidden>
+      <div class="panel">
+        <h2>Paused</h2>
+        <button class="btn primary" id="resume" type="button">Resume</button>
+        <button class="btn" id="restart" type="button">Restart</button>
+        <button class="btn" id="quit" type="button">Main menu</button>
+        <div class="toggles">
+          <button class="chip" id="music-btn2" type="button" aria-pressed="true">♪ Music</button>
+          <button class="chip" id="sfx-btn2" type="button" aria-pressed="true">🔊 Sound</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay" id="exp" hidden>
+      <div class="panel wide">
+        <h2>Expeditions</h2>
+        <p class="tag">Ten cavern runs. Fewer shards used earn more stars.</p>
+        <div class="level-grid" id="level-grid"></div>
+        <button class="btn ghost" id="exp-back" type="button">Back</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="how" hidden>
+      <div class="panel">
+        <h2>How to play</h2>
+        <ul class="how">
+          <li>Shards drift down one at a time. Move and turn them as they fall.</li>
+          <li>Fill a whole row across the cave and it <b>shatters</b>.</li>
+          <li>Shatter <b>4 rows at once</b> for an <b>Avalanche</b>, the biggest score.</li>
+          <li>Shatter rows on back-to-back drops for a <b>Chain</b> bonus.</li>
+          <li><b>Hold</b> stores a shard for later, once per drop.</li>
+          <li>In Expeditions, <b>glow gems</b> are frozen in old ice. Shatter their rows to free them.</li>
+          <li>Touch: tap the cave to turn, drag sideways to move, flick down to drop. Or use the buttons.</li>
+        </ul>
+        <button class="btn primary" id="how-close" type="button">Got it</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="end" hidden>
+      <div class="panel">
+        <h2 id="end-title">Cave filled</h2>
+        <p class="tag" id="end-text"></p>
+        <div class="end-stars" id="end-stars"></div>
+        <button class="btn primary" id="end-primary" type="button">Again</button>
+        <button class="btn" id="end-secondary" type="button">Menu</button>
+      </div>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

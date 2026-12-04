@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1440"/><stop offset="1" stop-color="#050816"/></linearGradient>
+    <linearGradient id="au" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14b8a6" stop-opacity="0"/><stop offset="0.4" stop-color="#22d3ee"/><stop offset="0.7" stop-color="#a855f7"/><stop offset="1" stop-color="#ec4899" stop-opacity="0"/></linearGradient>
+    <filter id="b"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="g"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M40 150 C 160 70, 330 210, 480 110 L 480 190 C 330 290, 160 150, 40 230 Z" fill="url(#au)" filter="url(#b)" opacity="0.8"/>
+  <g>
+    <path d="M196 230 h56 v56 h-56 z" fill="#fb7185"/>
+    <path d="M140 342 l10 -12 h46 v56 h-56 z M196 342 h56 v56 h-56 z M252 342 h46 l10 12 v44 h-56 z" fill="#7dd3fc"/>
+    <path d="M252 286 h56 v56 h-56 z M308 286 h46 l10 12 v44 h-56 z" fill="#a78bfa"/>
+    <path d="M196 286 h56 v56 h-56 z M140 398 h56 v56 h-46 l-10 -12 z" fill="#2dd4bf"/>
+    <path d="M252 398 h56 v56 h-56 z M308 398 h56 v44 l-10 12 h-46 z" fill="#fbbf24"/>
+  </g>
+  <g fill="#fff" opacity="0.28">
+    <path d="M196 230 h56 l-28 28 z M140 342 h56 l-28 28 z M196 286 h56 l-28 28 z M252 286 h56 l-28 28 z M308 286 h56 l-28 28 z M252 342 h56 l-28 28 z M196 342 h56 l-28 28 z"/>
+  </g>
+  <path d="M232 70 l20 34 l-20 34 l-20 -34 z" fill="#fde68a" filter="url(#g)"/>
+  <path d="M232 76 l16 28 l-16 28 l-16 -28 z" fill="#fff7d1"/>
+  <g fill="#ffffff"><circle cx="110" cy="110" r="4"/><circle cx="400" cy="90" r="3"/><circle cx="420" cy="250" r="4"/><circle cx="90" cy="290" r="3"/><circle cx="340" cy="190" r="3"/></g>
+</svg>
